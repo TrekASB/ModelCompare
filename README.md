@@ -17,3 +17,6 @@ Difference Mode is default. Side by Side renders reference left and new right us
 
 ## 0.5 Format selection
 Dropdown IFC, LandXML, DWG, TRB and All. Lists matching files returned by active viewer, not all project folders. IFC unchanged; LandXML supports named TIN surfaces and named PlanFeature/Breakline/FeatureLine with PntList3D, known linear units and NEZ coordinates. Alignments, pipes, curves, parcels and standalone points are not parsed. LandXML identity uses type/name, not GUID. DWG and TRB are explicitly binary SHA-256 file comparison only, with no 3D or object-level result. Native geometry integration requires separate verified adapter. No live tests yet.
+
+## 0.6 Native comparison preview
+DWG/TRB use two official Trimble embedded 3D viewers within the existing extension, initialized by selected project, model and revision IDs. No separate installation or raw TRB upload. Side by Side and Swipe Compare are visual beta features; camera sync is user-triggered from reference to new. Difference Mode shows the two revisions with an explicit notice that automatic difference classification is unavailable. No native object-level endring log or smart matching for DWG/TRB yet. Nested iframe authentication, historical revision loading and rendering require live testing. IFC and LandXML retain local geometry analysis.
