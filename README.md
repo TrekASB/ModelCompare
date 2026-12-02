@@ -14,3 +14,6 @@ Third Settings tab: GUID, alternative ID and heuristic spatial matching. Unique 
 
 ## 0.4 Comparison views
 Difference Mode is default. Side by Side renders reference left and new right using a shared camera. Swipe Compare uses a full-frame camera and adjustable scissor split. Neutral revision colors; Difference Mode keeps change colors and filters. One renderer, no changes to Trimble main viewer. Both modes reuse analyzed revision data. Browser integration test pending.
+
+## 0.5 Format selection
+Dropdown IFC, LandXML, DWG, TRB and All. Lists matching files returned by active viewer, not all project folders. IFC unchanged; LandXML supports named TIN surfaces and named PlanFeature/Breakline/FeatureLine with PntList3D, known linear units and NEZ coordinates. Alignments, pipes, curves, parcels and standalone points are not parsed. LandXML identity uses type/name, not GUID. DWG and TRB are explicitly binary SHA-256 file comparison only, with no 3D or object-level result. Native geometry integration requires separate verified adapter. No live tests yet.
