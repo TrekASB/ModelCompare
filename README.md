@@ -26,3 +26,6 @@ Keep frames in a fixed DOM container (moving iframes can reload them). Initializ
 
 ## 0.6.2 Project folder selection
 Choose a folder between format and model. Read-only Core API project rootId and /folders/{id}/items; root children are listed first, deeper folders discovered when selected. File list is restricted to direct files of the selected folder and selected format. Active viewer models remain available as the default/fallback. No automatic loading into the main viewer. Folder API access and response shape require live integration validation. Existing geometry and native viewers unchanged.
+
+## 0.6.3 Folder access
+Automatically request workspace access token after connecting; consent remains required. Default to project root after access, retain viewer fallback, distinguish denied/pending status and show API root response field names if root is missing. Live verification pending.
