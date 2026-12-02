@@ -1,25 +1,31 @@
-# ModelCompare – Norconsult Norge
-Prototype 0.2: Trimble Connect Browser 3D viewer extension. Select an IFC model from the viewer and two versions from its history. Read-only Core API downloads using user-granted token; no manual file inputs. Independent Difference Mode renderer inside the extension. No changes to main viewer. The regional API, token scope, response formats and signed URL CORS require live project testing. Large files can block UI.
+# CompareModel – Norconsult Norge
 
-## Install
-Enable GitHub Pages from main / root; add https://trekasb.github.io/ModelCompare/manifest.json in Trimble Connect 3D viewer extensions.
+CompareModel er en prototype for revisjonssammenligning i Trimble Connect 3D-visning. Utseende, faner og IFC-motor er videreført fra [ModelCompare](https://github.com/TrekASB/ModelCompare).
 
-## Comparison limitations
-Matches only GlobalId, only rendered triangulated objects. World-space mesh comparison uses 1 mm coordinate quantization (not a true geometric tolerance); different triangulations may produce false positives. IFC4x3 coverage depends on web-ifc geometry support; linear geometry and non-geometric entities are not included. Changes in units, georeferencing, type properties and complex property structures need validation. Changed geometry shows new geometry only; removed objects show old geometry. No full integration test performed. Large files can block UI; do not use for formal acceptance without validation.
+## Bruk
 
-Run core test with node test.mjs (package type module). Test browser with known unchanged, added, removed, moved, and property-only cases.
+1. Åpne utvidelsen i Trimble Connect 3D-visning og velg **Gi tilgang**.
+2. Velg en fil fra modellene den aktive visningen rapporterer, og velg to forskjellige revisjoner av samme fil. Utvidelsen lister ikke alle prosjektmapper.
+3. Velg **Analyser revisjoner**. Utvidelsen laster ned revisjonene med lesetilgang, sammenligner i nettleseren og endrer ikke modeller eller versjoner i Trimble Connect.
 
-## 0.3 Smart Matching
-Third Settings tab: GUID, alternative ID and heuristic spatial matching. Unique reciprocal matches only; score and margin configurable. Shape proxy uses area and bounding-box dimensions, not exact shape equivalence. Yellow means uncertain objects, not confirmed pairs. Worker handles matching; IFC parsing and rendering remain on main thread. Geometry comparison retains 1 mm quantization. Settings apply on next analysis. Test against known revisions before formal acceptance.
+**Sammenlign lokale filer** fungerer også uten en aktiv Trimble Connect-økt. De valgte filene lastes ikke opp. For lokal forhåndsvisning: `node dev-server.mjs` (Node 22+), og åpne localhost-adressen som skrives ut.
 
-## 0.4 Comparison views
-Difference Mode is default. Side by Side renders reference left and new right using a shared camera. Swipe Compare uses a full-frame camera and adjustable scissor split. Neutral revision colors; Difference Mode keeps change colors and filters. One renderer, no changes to Trimble main viewer. Both modes reuse analyzed revision data. Browser integration test pending.
+| Format | Funksjon | Begrensning |
+| --- | --- | --- |
+| IFC | Sammenligner ID, triangulert geometri og tilgjengelige egenskaper. Difference Mode, Side by Side, Swipe Compare og CSV. | 1 mm koordinatkvantisering er ikke en geometrisk toleranse. Endret triangulering kan gi utslag. Ikke-geometriske og ikke-triangulerte objekter omfattes ikke. IFC4x3, enheter, georeferering og komplekse egenskaper må valideres på representative modeller. |
+| XML | Sammenligner elementer, attributter, tekst og rekkefølge; endringslogg og CSV. Navneromprefiks og attributtrekkefølge ignoreres. | Ingen skjematolkning eller 3D. Elementer matches innenfor en forelder på `xml:id`, `id` eller `ID` når de er entydige, ellers på posisjon innenfor elementtypen. Flytting til en annen forelder kan se ut som sletting og tillegg. |
+| LandXML | Gjenkjennes i `.xml` fra rotelementet, eller åpnes som `.landxml`. Sammenligner navngitte TIN-flater og navngitte 3D-linjer med `PntList3D`. 3D og CSV. | Matcher på type og navn/ID; forutsetter NEZ og kjent lineær enhet. Linjeføringer, rørnett, parseller, enkeltpunkter, buer og klotoider er ikke analysert. |
+| DWG | SHA-256 og filstørrelse; viser om filinnholdet er forskjellig. Valgfri visuell side-ved-side/sveip i Trimble 3D for revisjoner fra Connect. | **Ingen objekt- eller geometridifferanse.** Trimble-forhåndsvisningen er beta og krever live-verifisering av historisk versjonsvalg. |
 
-## 0.5 Format selection
-Dropdown IFC, LandXML, DWG, TRB and All. Lists matching files returned by active viewer, not all project folders. IFC unchanged; LandXML supports named TIN surfaces and named PlanFeature/Breakline/FeatureLine with PntList3D, known linear units and NEZ coordinates. Alignments, pipes, curves, parcels and standalone points are not parsed. LandXML identity uses type/name, not GUID. DWG and TRB are explicitly binary SHA-256 file comparison only, with no 3D or object-level result. Native geometry integration requires separate verified adapter. No live tests yet.
+Binær sjekk gjelder også `.trb`. Ved visuell forhåndsvisning holdes begge 3D-rutene åpne ved fanebytte. **Synkroniser kamera** blir tilgjengelig først når Trimble bekrefter at begge valgte revisjoner er lastet. Hvis bekreftelsen uteblir, kan du prøve forhåndsvisningen igjen eller åpne revisjonene direkte i Trimble Connect. Den binære kontrollen påvirkes ikke.
 
-## 0.6 Native comparison preview
-DWG/TRB use two official Trimble embedded 3D viewers within the existing extension, initialized by selected project, model and revision IDs. No separate installation or raw TRB upload. Side by Side and Swipe Compare are visual beta features; camera sync is user-triggered from reference to new. Difference Mode shows the two revisions with an explicit notice that automatic difference classification is unavailable. No native object-level endring log or smart matching for DWG/TRB yet. Nested iframe authentication, historical revision loading and rendering require live testing. IFC and LandXML retain local geometry analysis.
+IFC Smart Matching er valgfritt og heuristisk; gult betyr usikkert, ikke et bekreftet objektpar. Store IFC-/LandXML-filer kan belaste nettleseren.
 
-## 0.6.1 Embedded viewer lifecycle
-Keep frames in a fixed DOM container (moving iframes can reload them). Initialize sequentially after iframe load; verify selected model/version through getModels('loaded') before enabling manual camera synchronization. No automatic camera call during startup. Live project test pending.
+## Publisering
+
+Aktiver GitHub Pages fra `main` / `/(root)` i [CompareModel](https://github.com/TrekASB/CompareModel). Når Pages er oppe, registrer [manifestet](https://trekasb.github.io/CompareModel/manifest.json) som utvidelse i Trimble Connect 3D. Før utrulling, verifiser tillatelser, prosjektregion, versjonshistorikk, nedlasting og native DWG-visninger med to kjente revisjoner i et ekte Trimble Connect-prosjekt. Bruk ikke prototypen til formell aksept uten validering.
+
+## Test
+
+- `node test.mjs`: klassifisering, matching og binær sammenligning.
+- Kjør lokalserveren og åpne `tests.html` for adapter- og 3D-regresjonstester i nettleseren. 3D-testene simulerer Trimble API-et og erstatter ikke en test i et ekte prosjekt.

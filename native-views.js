@@ -1,14 +1,131 @@
-// Keep embedded iframes mounted permanently: moving an iframe reloads its browsing context.
-const $=id=>document.getElementById(id);
-let generation=0,active=false,apis=[],frames=[],mode='difference',syncBusy=false,ready=false,phase='';
-const message=t=>{$('native-status').textContent=t;phase=t};
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function tabMode(){return {'tab-model':'difference','tab-side':'side','tab-swipe':'swipe'}[document.querySelector('.tabs [aria-selected="true"]')?.id]||null}
-function layout(){mode=tabMode();$('native-stage').hidden=!active||!mode;if(!active||!mode)return;const swipe=mode==='swipe';$('native-views').classList.toggle('swipe',swipe);$('native-slider-label').hidden=!swipe;$('native-divider').hidden=!swipe;$('native-views').style.setProperty('--split',$('native-slider').value+'%');$('native-sync').disabled=!ready||syncBusy;}
-export function closeNative(){generation++;active=false;ready=false;syncBusy=false;apis=[];for(const f of frames)f.remove();frames=[];$('native-stage').hidden=true;$('native-sync').disabled=true}
-async function sync(){if(!ready||syncBusy)return;const gen=generation;syncBusy=true;layout();try{const cam=await apis[0].viewer.getCamera();if(gen!==generation)return;await apis[1].viewer.setCamera(cam,{animationTime:0});if(gen===generation)message('Kamera synkronisert.')}catch(e){if(gen===generation)message('Kamerasynkronisering feilet. Modellene kan fortsatt navigeres separat. '+e.message)}finally{if(gen===generation){syncBusy=false;layout()}}}
-$('native-sync').onclick=sync;$('native-slider').oninput=()=>{$('native-views').style.setProperty('--split',$('native-slider').value+'%')};document.addEventListener('modelcompare:tab',layout);
-export async function openNative(sel,context,labels){closeNative();const gen=generation;active=true;$('native-old-label').textContent=labels[0];$('native-new-label').textContent=labels[1];$('tab-model').click();layout();
-const check=()=>{if(gen!==generation)throw Error('Visningen ble avbrutt')};
-async function make(version,i){check();message('Kobler til '+labels[i]+' …');const frame=document.createElement('iframe');frame.title=labels[i];frame.allow='fullscreen';frame.referrerPolicy='no-referrer';const loaded=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Iframe lastet ikke: '+labels[i])),60000);frame.addEventListener('load',()=>{clearTimeout(timer);resolve()},{once:true})});frame.src='https://web.connect.trimble.com/?isEmbedded=true';frames.push(frame);$(i===0?'native-old':'native-new').append(frame);await loaded;check();const api=await TrimbleConnectWorkspace.connect(frame,(event)=>{if(gen===generation&&(event==='extension.sessionInvalid'||event==='embed.sessionInvalid'))message('Trimble-økten er utløpt. Gi tilgang på nytt og analyser igjen.')},30000);check();const accepted=await api.embed.setTokens({accessToken:context.accessToken});if(accepted===false)throw Error('Trimble avviste tilgangstoken for '+labels[i]);await api.embed.init3DViewer({projectId:context.projectId,modelId:sel.fileId,versionId:version});check();message('Venter på modell '+labels[i]+' …');let last='Modellen er ikke lastet';for(let attempt=0;attempt<15;attempt++){check();try{const models=await api.viewer.getModels('loaded');check();if(Array.isArray(models)&&models.some(m=>String(m.id)===String(sel.fileId)&&String(m.versionId)===String(version)))return api;last='Valgt modellversjon er ikke bekreftet lastet'}catch(e){last=e.message}await sleep(2000)}throw Error(labels[i]+': '+last)}
-try{apis[0]=await make(sel.old,0);apis[1]=await make(sel.new,1);check();ready=true;layout();message('Begge valgte modellversjoner er bekreftet lastet. Synkroniser kamera ved behov.');return true}catch(e){if(gen===generation){ready=false;layout();message('Modellinnlasting stoppet: '+e.message+' – prøv Gi tilgang og Analyser revisjoner på nytt.');throw e}}}
+// Keep both iframe browsing contexts mounted across result tabs.
+const $ = id => document.getElementById(id);
+const MODES = {'tab-model': 'difference', 'tab-side': 'side', 'tab-swipe': 'swipe'};
+const EMBED_URL = 'https://web.connect.trimble.com/?isEmbedded=true';
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+let current;
+
+function layout() {
+  const stage = $('native-stage');
+  const tab = document.querySelector('.tabs [aria-selected="true"]')?.id;
+  const mode = MODES[tab];
+  stage.hidden = !current || !mode;
+  stage.closest('main').classList.toggle('native-active', Boolean(current));
+  const swipe = mode === 'swipe';
+  $('native-views').classList.toggle('swipe', swipe);
+  $('native-slider-label').hidden = $('native-divider').hidden = !swipe;
+  $('native-sync').disabled = stage.hidden || !current?.ready || current.syncing;
+}
+
+function message(session, text) {
+  if (current === session) $('native-status').textContent = text;
+}
+
+function requireActive(session) {
+  if (current !== session) throw Error('Visningen ble avbrutt');
+}
+
+export function closeNative() {
+  const previous = current;
+  current = undefined;
+  for (const frame of previous?.frames ?? []) frame.remove();
+  layout();
+}
+
+async function isLoaded(api, fileId, versionId) {
+  const models = await api.viewer.getModels('loaded');
+  return models.some(model => String(model.id) === String(fileId) &&
+    String(model.versionId) === String(versionId) && (model.state == null || model.state === 'loaded'));
+}
+
+async function sync() {
+  const session = current;
+  if (!session?.ready || session.syncing || $('native-stage').hidden) return;
+  session.syncing = true;
+  layout();
+  message(session, 'Synkroniserer kamera …');
+  const [old, next] = session.apis;
+  try {
+    const loaded = await Promise.all(session.apis.map((api, i) => isLoaded(api, session.fileId, session.versions[i])));
+    requireActive(session);
+    if (!loaded.every(Boolean)) {
+      session.ready = false;
+      message(session, 'En valgt revisjon er ikke lenger lastet. Åpne 3D-forhåndsvisningen på nytt.');
+      return;
+    }
+    const camera = await old.viewer.getCamera();
+    requireActive(session);
+    await next.viewer.setCamera(camera, {animationTime: 0});
+    message(session, 'Kamera synkronisert fra referanse til ny versjon.');
+  } catch {
+    message(session, 'Kameraet kunne ikke synkroniseres. Kontroller at begge rutene viser modellen, og prøv igjen.');
+  } finally {
+    session.syncing = false;
+    if (current === session) layout();
+  }
+}
+
+$('native-sync').onclick = sync;
+$('native-slider').oninput = () => $('native-views').style.setProperty('--split', `${$('native-slider').value}%`);
+document.addEventListener('modelcompare:tab', layout);
+
+export async function openNative(sel, context, labels, {
+  connect = (frame, onEvent) => TrimbleConnectWorkspace.connect(frame, onEvent, 30000),
+  viewerUrl = EMBED_URL, timeoutMs = 120000, pollMs = 1500,
+} = {}) {
+  closeNative();
+  const session = {frames: [], fileId: sel.fileId, versions: [sel.old, sel.new], ready: false, syncing: false};
+  current = session;
+  $('native-old-label').textContent = labels[0];
+  $('native-new-label').textContent = labels[1];
+  $('tab-model').click();
+  layout();
+  message(session, 'Kobler til Trimble 3D …');
+
+  async function openPane(version, index) {
+    const frame = document.createElement('iframe');
+    frame.title = labels[index];
+    frame.allow = 'fullscreen';
+    frame.referrerPolicy = 'no-referrer';
+    frame.src = viewerUrl;
+    session.frames.push(frame);
+    $(index === 0 ? 'native-old' : 'native-new').append(frame);
+    const api = await connect(frame, () => {});
+    requireActive(session);
+    await api.embed.setTokens({accessToken: context.accessToken});
+    requireActive(session);
+    const initialized = await api.embed.init3DViewer({projectId: context.projectId, modelId: sel.fileId, versionId: version});
+    requireActive(session);
+    if (initialized === false) throw Error(`${labels[index]}: Trimble avviste initialisering av 3D-visningen.`);
+    return api;
+  }
+
+  try {
+    session.apis = await Promise.all(session.versions.map(openPane));
+    requireActive(session);
+    const deadline = performance.now() + timeoutMs;
+    let loaded = [false, false];
+    do {
+      message(session, `Venter på valgte revisjoner (${loaded.filter(Boolean).length}/2) …`);
+      loaded = await Promise.all(session.apis.map((api, i) => isLoaded(api, session.fileId, session.versions[i]).catch(() => false)));
+      requireActive(session);
+      if (loaded.every(Boolean)) {
+        session.ready = true;
+        message(session, 'Begge valgte revisjoner er lastet. Bruk Synkroniser kamera for å justere visningene.');
+        layout();
+        return true;
+      }
+      const remaining = deadline - performance.now();
+      if (remaining <= 0) break;
+      message(session, `Venter på valgte revisjoner (${loaded.filter(Boolean).length}/2) …`);
+      await wait(Math.min(pollMs, remaining));
+      requireActive(session);
+    } while (performance.now() < deadline);
+    const missing = labels.filter((_, i) => !loaded[i]).join(', ');
+    throw Error(`Trimble bekreftet ikke at følgende revisjoner var lastet: ${missing}. Åpne dem direkte i Trimble Connect eller prøv forhåndsvisningen igjen.`);
+  } catch (error) {
+    if (current !== session) return false;
+    closeNative();
+    throw error;
+  }
+}
