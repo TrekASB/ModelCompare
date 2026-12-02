@@ -4,6 +4,6 @@
   "icon": "https://trekasb.github.io/ModelCompare/assets/norconsult-logo.png",
   "description": "IFC revisjonskontroll – Difference Mode",
   "extensionType": [
-    "project"
+    "3dviewer"
   ]
 }

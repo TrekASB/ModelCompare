@@ -1,8 +1,8 @@
 # ModelCompare – Norconsult Norge
-Prototype 0.1: Trimble Connect Browser project extension with independent Difference Mode viewer. Select two local IFC revisions. No project uploads, no automatic model loading or changes to the main Trimble 3D viewer. CDN dependencies are pinned; IFC data remains local to browser code. No automatic version discovery yet.
+Prototype 0.2: Trimble Connect Browser 3D viewer extension. Select an IFC model from the viewer and two versions from its history. Read-only Core API downloads using user-granted token; no manual file inputs. Independent Difference Mode renderer inside the extension. No changes to main viewer. The regional API, token scope, response formats and signed URL CORS require live project testing. Large files can block UI.
 
 ## Install
-Enable GitHub Pages from main / root; add https://trekasb.github.io/ModelCompare/manifest.json in Trimble Connect project extensions.
+Enable GitHub Pages from main / root; add https://trekasb.github.io/ModelCompare/manifest.json in Trimble Connect 3D viewer extensions.
 
 ## Comparison limitations
 Matches only GlobalId, only rendered triangulated objects. World-space mesh comparison uses 1 mm coordinate quantization (not a true geometric tolerance); different triangulations may produce false positives. IFC4x3 coverage depends on web-ifc geometry support; linear geometry and non-geometric entities are not included. Changes in units, georeferencing, type properties and complex property structures need validation. Changed geometry shows new geometry only; removed objects show old geometry. No full integration test performed. Large files can block UI; do not use for formal acceptance without validation.
