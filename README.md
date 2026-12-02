@@ -8,3 +8,6 @@ Enable GitHub Pages from main / root; add https://trekasb.github.io/ModelCompare
 Matches only GlobalId, only rendered triangulated objects. World-space mesh comparison uses 1 mm coordinate quantization (not a true geometric tolerance); different triangulations may produce false positives. IFC4x3 coverage depends on web-ifc geometry support; linear geometry and non-geometric entities are not included. Changes in units, georeferencing, type properties and complex property structures need validation. Changed geometry shows new geometry only; removed objects show old geometry. No full integration test performed. Large files can block UI; do not use for formal acceptance without validation.
 
 Run core test with node test.mjs (package type module). Test browser with known unchanged, added, removed, moved, and property-only cases.
+
+## 0.3 Smart Matching
+Third Settings tab: GUID, alternative ID and heuristic spatial matching. Unique reciprocal matches only; score and margin configurable. Shape proxy uses area and bounding-box dimensions, not exact shape equivalence. Yellow means uncertain objects, not confirmed pairs. Worker handles matching; IFC parsing and rendering remain on main thread. Geometry comparison retains 1 mm quantization. Settings apply on next analysis. Test against known revisions before formal acceptance.

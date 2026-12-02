@@ -1,0 +1,1 @@
+import {smartCompare} from './smart-matching.js';self.onmessage=e=>{try{const {a,b,config}=e.data;const rows=smartCompare(a,b,config);self.postMessage({rows:rows.map(r=>({...r,a:r.a?.id??null,b:r.b?.id??null}))})}catch(e){self.postMessage({error:e.message})}};
