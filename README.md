@@ -20,3 +20,6 @@ Dropdown IFC, LandXML, DWG, TRB and All. Lists matching files returned by active
 
 ## 0.6 Native comparison preview
 DWG/TRB use two official Trimble embedded 3D viewers within the existing extension, initialized by selected project, model and revision IDs. No separate installation or raw TRB upload. Side by Side and Swipe Compare are visual beta features; camera sync is user-triggered from reference to new. Difference Mode shows the two revisions with an explicit notice that automatic difference classification is unavailable. No native object-level endring log or smart matching for DWG/TRB yet. Nested iframe authentication, historical revision loading and rendering require live testing. IFC and LandXML retain local geometry analysis.
+
+## 0.6.1 Embedded viewer lifecycle
+Keep frames in a fixed DOM container (moving iframes can reload them). Initialize sequentially after iframe load; verify selected model/version through getModels('loaded') before enabling manual camera synchronization. No automatic camera call during startup. Live project test pending.
