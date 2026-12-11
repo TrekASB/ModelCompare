@@ -39,3 +39,6 @@ Automatically request workspace access token after connecting; consent remains r
 
 ### v0.6.5 – revisjonsfarger
 Side by Side og Swipe Compare deler fargemodus: dempet rød referanse / grønn ny (standard), IFC-farger fra web-ifc med nøytral reservefarge, eller nøytral grå. Bytt uten ny analyse; preferanse lagres lokalt der nettleseren tillater det. IFC-fargemodus gjengir tilgjengelig RGB/alpha, ikke bildeteksturer. DWG/TRB bruker fortsatt innebygde Trimble-visninger uten denne fargevelgeren. Difference Mode og matching er uendret.
+
+### v0.6.6 – lys 3D-bakgrunn
+Difference Mode, Side by Side og Swipe Compare bruker lys grå bakgrunn (#EEEEEE), og skillelinjen bruker grå (#808080). Eksisterende revisjonsfarger, IFC-farger, matching og diagnostikk er uendret. For innebygde Trimble-visninger er kun ytre beholder og skillelinje endret; selve iframe-bakgrunnen styres av Trimble.
