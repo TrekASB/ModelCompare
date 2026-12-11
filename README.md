@@ -29,3 +29,10 @@ Choose a folder between format and model. Read-only Core API project rootId and 
 
 ## 0.6.3 Folder access
 Automatically request workspace access token after connecting; consent remains required. Default to project root after access, retain viewer fallback, distinguish denied/pending status and show API root response field names if root is missing. Live verification pending.
+
+
+### v0.6.4 – robust IFC-visning
+- Validerer mesh-punkter og indekser før matching og visning; ugyldige deler registreres med GUID i Diagnostikk. Resultater kan være ufullstendige ved avvist geometri.
+- Beregner felles lokalt origo fra gyldig geometri, og tilpasser kamera til smale visningsvinduer.
+- Bygger Side by Side / Swipe-geometri først ved behov. Registrerer tap av WebGL-kontekst.
+- Ingen endringer i matchingsalgoritmen eller 1 mm kvantisering.
