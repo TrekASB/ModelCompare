@@ -1,2 +1,15 @@
 import {compare} from './compare.js';import assert from 'node:assert/strict';const o=(geometry,props={})=>({geometry,props,entity:'IFCWALL'});const a=new Map([['x',o('a')],['y',o('b')],['z',o('c')],['p',o('d')]]),b=new Map([['x',o('a')],['y',o('e')],['p',o('d',{MMI:350})],['n',o('f')]]);assert.deepEqual(Object.fromEntries(compare(a,b).map(r=>[r.id,r.type])),{x:'same',y:'geometry',z:'removed',p:'properties',n:'added'});console.log('OK');
 import {smartCompare} from './smart-matching.js';const obj=(id,x=0)=>({id,entity:'IFCPIPESEGMENT',props:{Name:'Pipe'},geometry:'g',parts:[{positions:[x,0,0,x+1,0,0,x,1,0],indices:[0,1,2]}]});const aa=new Map([['a',obj('a')]]),bb=new Map([['b',obj('b')]]);assert.equal(smartCompare(aa,bb)[0].type,'same');assert.equal(smartCompare(aa,bb)[0].method,'Smart Matching');assert.equal(smartCompare(aa,bb,{method:'guid'}).length,2);const amb=new Map([['b',obj('b')],['c',obj('c')]]);assert.ok(smartCompare(aa,amb).every(r=>r.type==='uncertain'));console.log('Smart matching OK');
+import {readIfcColor,revisionStyle,normalizeMode} from './revision-colors.js';
+assert.deepEqual(readIfcColor({x:0,y:.5,z:1,w:.4}),[0,.5,1,.4]);
+assert.equal(readIfcColor({x:NaN,y:0,z:0}),null);
+assert.equal(readIfcColor(undefined),null);
+assert.deepEqual(readIfcColor({x:0,y:0,z:0}),[0,0,0,1]);
+assert.equal(normalizeMode(null),'revision');
+assert.equal(normalizeMode('ifc'),'ifc');
+assert.equal(revisionStyle('revision','old').hex,'#da7777');
+assert.equal(revisionStyle('revision','new').hex,'#65bc87');
+assert.deepEqual(revisionStyle('ifc','new',[.1,.2,.3,.5]),{rgb:[.1,.2,.3],opacity:.5});
+assert.equal(revisionStyle('ifc','old',null).hex,'#b4c2d0');
+assert.equal(revisionStyle('gray','new',[1,0,0,1]).hex,'#b4c2d0');
+console.log('Revision colors OK');

@@ -36,3 +36,6 @@ Automatically request workspace access token after connecting; consent remains r
 - Beregner felles lokalt origo fra gyldig geometri, og tilpasser kamera til smale visningsvinduer.
 - Bygger Side by Side / Swipe-geometri først ved behov. Registrerer tap av WebGL-kontekst.
 - Ingen endringer i matchingsalgoritmen eller 1 mm kvantisering.
+
+### v0.6.5 – revisjonsfarger
+Side by Side og Swipe Compare deler fargemodus: dempet rød referanse / grønn ny (standard), IFC-farger fra web-ifc med nøytral reservefarge, eller nøytral grå. Bytt uten ny analyse; preferanse lagres lokalt der nettleseren tillater det. IFC-fargemodus gjengir tilgjengelig RGB/alpha, ikke bildeteksturer. DWG/TRB bruker fortsatt innebygde Trimble-visninger uten denne fargevelgeren. Difference Mode og matching er uendret.
